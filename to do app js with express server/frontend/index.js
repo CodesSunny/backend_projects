@@ -5,17 +5,17 @@ const addBtn = document.querySelector(".btn");
 let storedTask = [];  //initialise empty list
 
 
-// display task on get method 
+// fetch db and display task on get method
 const displayTask=async ()=>{
     try{
         const response = await fetch('http://localhost:3000');
-        const data =await response.json();
+        
         if(!response.ok) {
             throw new Error("response not ok" + response.status)
         } else{
-             storedTask = data   // update local array with DB data             
+            const data =await response.json();
+            storedTask = data   // update local array with DB data             
             let trTemplate = ""; 
-            console.log(storedTask);
             
             //show task from array
             storedTask.forEach((item, index)=>{   
@@ -23,7 +23,7 @@ const displayTask=async ()=>{
                     trTemplate += `
                                     <tr>
                                         <td>${index+1 }</td>
-                                        <td >${item.newTask}</td>
+                                        <td >${item.task }</td>
                                         <td>
                                             <i class="fa-solid fa-pen-to-square" onclick="editTask(${item.id})"></i>
                                             <i  class="fa-solid fa-trash" onclick="deleteTask(${item.id})"></i>
@@ -45,7 +45,7 @@ displayTask();  //initially display on page load
 
 
 
-// save task
+// add new data and send to db
 const saveTask=async()=>{
    let inputValue = todoInput.value.trim();
 
@@ -54,11 +54,10 @@ const saveTask=async()=>{
     return;
    }
 
-   console.log(storedTask);
    //check duplicate task
    for(let item of storedTask){
     
-        if(item.newTask.toLowerCase() === inputValue.toLowerCase()) {
+        if(item.task.toLowerCase() === inputValue.toLowerCase()) {
             alert("task already present");
             return;
         } 
@@ -69,7 +68,6 @@ const saveTask=async()=>{
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
-                                id: storedTask.length+1,
                                 newTask : inputValue
                             })
         })
@@ -77,7 +75,6 @@ const saveTask=async()=>{
    const data = await response.json();
    await displayTask();
    todoInput.value = "";
-   
 }
 
 // delete task 
@@ -94,6 +91,5 @@ const deleteTask =async (taskId)=>{
 
 form.addEventListener("submit", (e)=>{
     e.preventDefault();
-    displayTask();
     saveTask();  
 })

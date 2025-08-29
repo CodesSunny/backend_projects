@@ -10,21 +10,22 @@ server.use(express.json());   //parse raw json into js object
 
 let todosData = [];    //initialise array to hold tasks, this refers to ram memory not actual db
 
-//read db
+//read db on get request
 server.get('/', (req,res)=>{
     const dbData = fs.readFileSync(filePath, 'utf8');     //string
     todosData = JSON.parse(dbData);         //js object    
     res.json(todosData);        //send response
 })
 
-//append data into db
+
+//append data into db on post request
 server.post('/', (req,res)=>{
     try {
         // 1 read/access db
     let dbData = fs.readFileSync(filePath, 'utf8');     //string
     todosData = JSON.parse(dbData);         //js object 
-    const clientData = req.body;   
-    if(!clientData.newTask || typeof(clientData.newTask) !== 'string' || clientData.newTask.trim() == ""){
+    const clientData = { id: Date.now(), task: req.body.newTask.trim()};   
+    if(!clientData.task || typeof(clientData.task) !== 'string' || clientData.task == ""){
         return res.status(400).json({message: "bad request"});
     }
 
@@ -46,22 +47,22 @@ server.post('/', (req,res)=>{
 })
 
 
-//delete task
+//delete task on delete request
 server.delete('/:id', (req, res)=>{
+
     // Extract the task ID from req.params.id
     const taskId = Number(req.params.id);   //string to number
 
     // Read the current data from the JSON file
     let dbData = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    dbData = dbData.filter(data => data.id !== taskId);
-    
+
+    //seperate all data except deleted one
+    dbData = dbData.filter(data => data.id !== taskId); 
     
     //update memory array
     todosData = dbData;    
-    
-    console.log(dbData);    //true
 
-    // update array to db
+    // update db
     fs.writeFileSync(filePath, JSON.stringify(todosData), 'utf8');
     
     //send response with updated db data 
