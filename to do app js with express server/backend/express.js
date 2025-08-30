@@ -24,6 +24,8 @@ server.post('/', (req,res)=>{
         // 1 read/access db
     let dbData = fs.readFileSync(filePath, 'utf8');     //string
     todosData = JSON.parse(dbData);         //js object 
+
+    //set id and get task name from req body
     const clientData = { id: Date.now(), task: req.body.newTask.trim()};   
     if(!clientData.task || typeof(clientData.task) !== 'string' || clientData.task == ""){
         return res.status(400).json({message: "bad request"});
@@ -41,7 +43,6 @@ server.post('/', (req,res)=>{
     } catch (error) {
         console.log(error );
         res.status(500).json({message: error.message || 'internal server error'})
-        
     }
     
 })
@@ -70,6 +71,38 @@ server.delete('/:id', (req, res)=>{
     
 })
 
+
+//edit task on patch request
+server.patch('/:id', (req,res)=>{
+    try {
+         // 1read existing db data
+        let dbData = fs.readFileSync(filePath, 'utf8');     //string
+        todosData = JSON.parse(dbData);        
+
+        //2. find same task in array with id and update without changing id
+        const editId = Number(req.params.id);
+        const editIndex = todosData.findIndex(item => item.id === editId)  //get index of editing task
+
+        const clientData = {id : editId, task : req.body.editedTask.trim()}; 
+        if(!clientData || clientData.task === "" || typeof(clientData.task) !== "string"){
+           return res.status(400).json({"message" : "bad request"});
+        }
+
+        todosData[editIndex] = clientData;   //update array 
+
+        
+        //4. write back array data to db
+        fs.writeFileSync(filePath, JSON.stringify(todosData),'utf8');
+
+        //5. send response with updated db data
+        res.json( todosData);
+        
+    } catch (err ) {
+        console.log("error occured: ", err  );
+        res.status(500).json({message: "internal server error"});
+    }
+
+})
 
 
 

@@ -26,10 +26,12 @@
         h1{
             text-align: center;
             padding: 1rem;
+            font-size: 2rem;
+            color: #ccc;
         }
 
         .container{
-            width: 50%;
+            width: 40%;
             background: radial-gradient(rgba(0, 0, 255, 0.712), rgba(0, 0, 255, 0.241)) ;
             padding: 0;
             border-radius: 10px;
@@ -59,6 +61,7 @@
             border-radius: 0 5px 5px 0;
             padding: 0.6rem;
             flex-basis: 30%;
+            font-weight: bold;
         }
 
         thead tr, tbody tr{
@@ -70,7 +73,32 @@
             font-weight: 600;
         }
 
+      @media only screen and (max-width : 680px){
+        .container{
+            width: 90%;
+        }
+        h1{
+            font-size: 1.5rem;
+        }
 
+         .btn{
+            padding: 0.6rem 0;
+            flex-basis: 30%;
+            font-weight: 600;
+        }
+      }
+
+      @media only screen and (max-width: 400px){
+        h1{
+            font-size: 1.2rem;
+        }
+        input{
+            width: 80%;
+        }
+         .btn{
+            font-size: 0.9rem;
+        }
+      }
 
    </style>
 </head>
